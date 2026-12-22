@@ -87,11 +87,13 @@ window.__ModuleLoader__.load({
       'toast.transferred': 'Transferred to “{workspace}”',
       'toast.actionFailed': 'Could not complete the action',
       'toast.exportUnavailable': 'Session export is unavailable',
+      'toast.exportRootOnly': 'Only ordinary sessions can be exported. Subagent and side sessions are included with their root or managed separately.',
+      'toast.cleanupWarnings': 'The action completed, but some cleanup reported warnings: {details}',
       'error.invalid-archive': 'This file is not a valid single-session DSH session-log ZIP.',
       'error.archive-too-large': 'This session ZIP is too large to import.',
       'error.invalid-session-log': 'The session log failed validation. The file may be damaged or from an incompatible DSH version.',
       'error.unsupported-session-format': 'This session log format is not supported by this DSH version.',
-      'error.unsupported-root-session': 'This ZIP is rooted at a subagent or side session. Export an ordinary session instead.',
+      'error.unsupported-root-session': 'Subagent and side sessions cannot be the root of an export/import or transfer. Choose an ordinary session.',
       'error.missing-attachment': 'The ZIP is missing one or more attachments and cannot be imported completely.',
       'error.invalid-attachment': 'An attachment in the ZIP could not be validated or stored.',
       'error.unsupported-attachment': 'The ZIP contains an attachment type that cannot be imported.',
@@ -112,6 +114,7 @@ window.__ModuleLoader__.load({
       'error.import-attach-failed': 'The imported session could not be added to the workspace.',
       'error.import-failed': 'The session could not be imported.',
       'error.transfer-import-failed': 'The old session was deleted, but importing it into the target workspace failed. A backup ZIP was kept at: {path}',
+      'error.transfer-changed': 'The session changed while the transfer was being prepared. Nothing was deleted; try again.',
       'error.transfer-verify-failed': 'The import did not become visible in the target workspace. Keep this backup ZIP: {path}',
       'error.transfer-failed': 'The transfer failed.',
       'error.delete-failed': 'Some session files could not be deleted.',
@@ -200,11 +203,13 @@ window.__ModuleLoader__.load({
       'toast.transferred': '已转移到“{workspace}”',
       'toast.actionFailed': '操作未能完成',
       'toast.exportUnavailable': '会话导出功能不可用',
+      'toast.exportRootOnly': '只能导出普通会话；子智能体随根会话，侧对话需要单独处理。',
+      'toast.cleanupWarnings': '操作已完成，但部分清理报告了警告：{details}',
       'error.invalid-archive': '这不是有效的单会话 DSH Session 日志 ZIP。',
       'error.archive-too-large': '会话 ZIP 过大，无法导入。',
       'error.invalid-session-log': '会话日志校验失败，文件可能损坏或来自不兼容的 DSH 版本。',
       'error.unsupported-session-format': '当前 DSH 版本不支持这个会话日志格式。',
-      'error.unsupported-root-session': '这个 ZIP 的根是子智能体或侧对话，请导出普通会话。',
+      'error.unsupported-root-session': '子智能体或侧对话不能作为导出/导入或转移的根会话，请选择普通会话。',
       'error.missing-attachment': '会话 ZIP 缺少附件，无法完整导入。',
       'error.invalid-attachment': '无法校验或保存 ZIP 中的某个附件。',
       'error.unsupported-attachment': '会话 ZIP 含有无法导入的附件类型。',
@@ -225,6 +230,7 @@ window.__ModuleLoader__.load({
       'error.import-attach-failed': '导入的会话无法加入工作区。',
       'error.import-failed': '无法导入这个会话。',
       'error.transfer-import-failed': '旧会话已删除，但导入目标工作区失败。备份 ZIP 已保留在：{path}',
+      'error.transfer-changed': '准备转移时会话发生了变化；没有删除任何内容，请重试。',
       'error.transfer-verify-failed': '导入后没有在目标工作区找到该会话。请保留备份 ZIP：{path}',
       'error.transfer-failed': '转移失败。',
       'error.delete-failed': '部分会话文件未能删除。',
@@ -279,6 +285,9 @@ window.__ModuleLoader__.load({
       if (code === 'transfer-import-failed') {
         let text = t('error.transfer-import-failed', { path: path ?? '' })
         if (normalized.message) text += `\n${t('error.reason', { reason: normalized.message })}`
+        if (Array.isArray(details.importedSessionIds) && details.importedSessionIds.length > 0) {
+          text += `\n${t('error.partialImport', { count: details.importedSessionIds.length })}`
+        }
         return text
       }
       if (ERROR_KEYS.has(code)) {
@@ -950,6 +959,26 @@ window.__ModuleLoader__.load({
           return current === undefined ? String(sessionId) : String(current.id)
         }
 
+        function workspaceOfSessionOrRoot(sessionId) {
+          return workspaceOfSession(sessionId) ?? workspaceOfSession(rootSessionIdOf(sessionId))
+        }
+
+        function isCurrentSessionOrRoot(sessionId) {
+          const current = currentSessionId()
+          if (current === undefined) return false
+          return current === String(sessionId) || rootSessionIdOf(current) === String(sessionId)
+        }
+
+        function warningText(t, warnings) {
+          const items = Array.isArray(warnings)
+            ? warnings.filter(item => typeof item === 'string' && item.trim() !== '')
+            : []
+          if (items.length === 0) return null
+          const shown = items.slice(0, 3).join('; ')
+          const more = items.length > 3 ? ` (+${items.length - 3})` : ''
+          return t('toast.cleanupWarnings', { details: `${shown}${more}` })
+        }
+
         async function refreshSessions(expected = {}) {
           const present = expected.present ?? []
           const absent = expected.absent ?? []
@@ -1012,6 +1041,11 @@ window.__ModuleLoader__.load({
 
           exportSession(sessionId) {
             const t = translate()
+            const summary = sessionSummary(sessionId)
+            if (summary?.origin === 'subagent' || summary?.origin === 'side') {
+              notify(t('toast.exportRootOnly'), false)
+              return
+            }
             const service = ctx.get('sessionLogDownload')
             if (service === undefined || typeof service.download !== 'function') {
               notify(t('toast.exportUnavailable'), false)
@@ -1040,7 +1074,7 @@ window.__ModuleLoader__.load({
 
           openDeleteSession(sessionId, displayTitle) {
             const state = store.getSnapshot()
-            const workspace = workspaceOfSession(sessionId)
+            const workspace = workspaceOfSessionOrRoot(sessionId)
             store.set({
               ...state,
               drag: null,
@@ -1049,7 +1083,7 @@ window.__ModuleLoader__.load({
                 sessionId: String(sessionId),
                 displayTitle: sessionLabel(sessionId, displayTitle),
                 workspaceId: workspace?.workspaceId ?? null,
-                wasCurrent: currentSessionId() !== undefined && rootSessionIdOf(currentSessionId()) === String(sessionId),
+                wasCurrent: isCurrentSessionOrRoot(sessionId),
                 step: 'confirm',
                 busy: false,
                 error: null,
@@ -1171,17 +1205,18 @@ window.__ModuleLoader__.load({
             const dialog = state.dialog
             if (dialog === null || dialog.kind !== 'delete-session' || dialog.busy === true) return
             const t = translate()
-            const wasCurrent = currentSessionId() !== undefined && rootSessionIdOf(currentSessionId()) === dialog.sessionId
+            const wasCurrent = isCurrentSessionOrRoot(dialog.sessionId)
             patchDialog('delete-session', { step: 'running', busy: true, error: null, activity: [] })
             try {
-              await requestJson(ROUTES.deleteSession, { sessionId: dialog.sessionId, stopActivity: stopActivity === true })
+              const result = await requestJson(ROUTES.deleteSession, { sessionId: dialog.sessionId, stopActivity: stopActivity === true })
               await refreshSessions({ absent: [dialog.sessionId] })
               if (dialog.workspaceId !== null && dialog.workspaceId !== undefined) {
                 await waitForWorkspaceMember(dialog.workspaceId, dialog.sessionId, false)
               }
               if (wasCurrent) await leaveDeletedSession(dialog.workspaceId)
               store.set({ ...store.getSnapshot(), dialog: null, drag: null })
-              notify(t('toast.deleted'), true)
+              const warning = warningText(t, result.warnings)
+              notify(warning ?? t('toast.deleted'), warning === null)
             } catch (raw) {
               const error = normalizeError(raw)
               if (error.code === 'session-active' && stopActivity !== true) {
@@ -1211,7 +1246,8 @@ window.__ModuleLoader__.load({
               await Promise.all(dialog.rootIds.map(id => waitForWorkspaceMember(dialog.workspaceId, id, false)))
               if (wasCurrent) await leaveDeletedSession(dialog.workspaceId)
               store.set({ ...store.getSnapshot(), dialog: null, drag: null })
-              notify(t('toast.deletedWorkspace', { count: result.deletedSessionIds?.length ?? dialog.count }), true)
+              const warning = warningText(t, result.warnings)
+              notify(warning ?? t('toast.deletedWorkspace', { count: result.deletedSessionIds?.length ?? dialog.count }), warning === null)
             } catch (raw) {
               const error = normalizeError(raw)
               if (error.code === 'sessions-active' && stopActivity !== true) {
@@ -1249,7 +1285,8 @@ window.__ModuleLoader__.load({
                 }
               }
               store.set({ ...store.getSnapshot(), dialog: null, drag: null })
-              notify(t('toast.transferred', { workspace: result.workspaceTitle || workspaceLabel(workspaceViewOf(targetWorkspaceId)) }), true, {
+              const warning = warningText(t, result.warnings)
+              notify(warning ?? t('toast.transferred', { workspace: result.workspaceTitle || workspaceLabel(workspaceViewOf(targetWorkspaceId)) }), warning === null, {
                 label: t('action.open'),
                 run: () => { ctx.uiWorkspace.openSession(dialog.sessionId) },
                 failureLabel: t('toast.actionFailed'),
@@ -1348,6 +1385,8 @@ window.__ModuleLoader__.load({
           observe: () => [ctx.locale, ctx.sessions.list, ctx.workspaces.list],
           resolve: (target) => {
             const t = ctx.locale.bind(NS)
+            const summary = ctx.sessions.list.getSnapshot().byId?.[target.sessionId]
+            if (summary?.origin === 'subagent' || summary?.origin === 'side') return []
             return [
               {
                 id: 'export', label: t('menu.export'), icon: { key: 'sessionManager.export' },
@@ -1383,11 +1422,13 @@ window.__ModuleLoader__.load({
           observe: () => [ctx.locale, ctx.sessions.list],
           resolve: (target) => {
             const t = ctx.locale.bind(NS)
+            const summary = ctx.sessions.list.getSnapshot().byId?.[target.sessionId]
+            const ordinary = summary?.origin !== 'subagent' && summary?.origin !== 'side'
             return [
-              {
+              ...(ordinary ? [{
                 id: 'transfer', label: t('menu.transfer'), icon: { key: 'sessionManager.transfer' },
                 run: () => actions.openTransfer(target.sessionId),
-              },
+              }] : []),
               {
                 id: 'delete', label: t('menu.deleteSession'), icon: { key: 'sessionManager.delete' },
                 danger: true, separatorBefore: true, afterContent: true,
