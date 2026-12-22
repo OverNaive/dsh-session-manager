@@ -1,0 +1,6 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="30" height="30" rx="9" fill="url(#sm-transfer-bg)" />
+  <path d="M8 18H26M20.5 12.5L26 18L20.5 23.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M8 12.5h5M8 23.5h5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+  <defs><linearGradient id="sm-transfer-bg" x1="6" y1="4" x2="30" y2="33" gradientUnits="userSpaceOnUse"><stop stop-color="#9BA7FF"/><stop offset="1" stop-color="#5B4AE8"/></linearGradient></defs>
+</svg>

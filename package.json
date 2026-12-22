@@ -1,7 +1,7 @@
 {
   "name": "@overnaive/dsh-session-manager",
-  "version": "1.0.3",
-  "description": "Delete, export, import, and transfer individual DSH sessions.",
+  "version": "2.0.0",
+  "description": "Session management bundle with individually switchable export, import, delete, and transfer components.",
   "keywords": [
     "dsh",
     "deepseek-harness",
@@ -23,47 +23,33 @@
     "dsh": "^0.3.0-rc.4"
   },
   "exports": {
-    ".": "./index.js",
-    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
   },
   "files": [
-    "index.js",
-    "client.js",
-    "lib",
+    "packages",
     "cordis.patch.yml",
     "locale",
+    "docs",
     "icon.svg",
-    "README.md",
-    "LICENSE"
+    "scripts"
   ],
   "scripts": {
-    "test": "node --test test/*.test.mjs"
+    "build": "node scripts/build-client.mjs",
+    "test": "node --test test/*.test.mjs packages/core/test/*.test.mjs"
+  },
+  "dependencies": {
+    "@overnaive/dsh-session-manager-core": "file:./packages/core",
+    "@overnaive/dsh-session-manager-delete": "file:./packages/delete",
+    "@overnaive/dsh-session-manager-export": "file:./packages/export",
+    "@overnaive/dsh-session-manager-import": "file:./packages/import",
+    "@overnaive/dsh-session-manager-transfer": "file:./packages/transfer"
   },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
-    },
-    "client": {
-      "platform": "web",
-      "inject": [
-        "@deepseek-ai/dsh-session-log-export",
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-layout",
-        "@deepseek-ai/dsh-client-ui-context-menu",
-        "@deepseek-ai/dsh-client-ui-conversation",
-        "@deepseek-ai/dsh-api-session-controller",
-        "@deepseek-ai/dsh-api-workspace-controller",
-        "@deepseek-ai/dsh-client-ui-workspace",
-        "@deepseek-ai/dsh-client-ui-sidebar"
-      ]
     }
-  },
-  "peerDependencies": {
-    "@deepseek-ai/dsh-home-paths": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-session": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-session-store": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-session-log-export": "0.3.0-rc.4"
   }
 }

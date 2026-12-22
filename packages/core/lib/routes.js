@@ -1,4 +1,4 @@
-/** Host routes for the Session manager UI. Exact `/api` routes are owner-only. */
+/** Owner-only `/api` routes for the Session manager feature components. */
 
 import { SessionManagerError, apiError, errorMessage } from './errors.js'
 import { ARCHIVE_LIMITS } from './archive.js'
@@ -108,23 +108,27 @@ async function readUpload(request) {
   return out
 }
 
+// One lock for every Session manager mutation, whichever feature component
+// registers the route. The module is shared by all four feature entries through
+// the same core package instance, so a delete cannot interleave with an import
+// or transfer while another component is toggled off.
+let busy = false
+
+async function exclusive(operation) {
+  if (busy) throw new SessionManagerError('busy', 'another session-management operation is still running')
+  busy = true
+  try {
+    return await operation()
+  } finally {
+    busy = false
+  }
+}
+
 /**
- * Register the four owner-only mutation routes. Mutations are serialized so two
- * destructive operations cannot interleave on the same Session.
+ * Register the streaming single-session import route.
  * @param {import('@deepseek-ai/cordis').Context} ctx
  */
-export function registerSessionManagerRoutes(ctx) {
-  let busy = false
-  const exclusive = async (operation) => {
-    if (busy) throw new SessionManagerError('busy', 'another session-management operation is already running')
-    busy = true
-    try {
-      return await operation()
-    } finally {
-      busy = false
-    }
-  }
-
+export function registerImportRoute(ctx) {
   const importRoute = async (request) => {
     try {
       const workspaceId = new URL(request.url).searchParams.get('workspaceId')
@@ -139,7 +143,19 @@ export function registerSessionManagerRoutes(ctx) {
       return failure(error)
     }
   }
+  ctx.effect(() => ctx.connection.fetch.register({
+    path: ROUTES.import,
+    methods: ['POST'],
+    requestBody: 'streaming',
+    fetch: importRoute,
+  }), 'session-manager: import route')
+}
 
+/**
+ * Register the route that transfers a session to another workspace.
+ * @param {import('@deepseek-ai/cordis').Context} ctx
+ */
+export function registerTransferRoute(ctx) {
   const transferRoute = async (request) => {
     try {
       const body = await readJsonRequest(request)
@@ -156,7 +172,19 @@ export function registerSessionManagerRoutes(ctx) {
       return failure(error)
     }
   }
+  ctx.effect(() => ctx.connection.fetch.register({
+    path: ROUTES.transfer,
+    methods: ['POST'],
+    requestBody: 'buffered',
+    fetch: transferRoute,
+  }), 'session-manager: transfer route')
+}
 
+/**
+ * Register the route that deletes one session.
+ * @param {import('@deepseek-ai/cordis').Context} ctx
+ */
+export function registerDeleteSessionRoute(ctx) {
   const deleteSessionRoute = async (request) => {
     try {
       const body = await readJsonRequest(request)
@@ -171,7 +199,19 @@ export function registerSessionManagerRoutes(ctx) {
       return failure(error)
     }
   }
+  ctx.effect(() => ctx.connection.fetch.register({
+    path: ROUTES.deleteSession,
+    methods: ['POST'],
+    requestBody: 'buffered',
+    fetch: deleteSessionRoute,
+  }), 'session-manager: delete session route')
+}
 
+/**
+ * Register the route that deletes every root session in one workspace.
+ * @param {import('@deepseek-ai/cordis').Context} ctx
+ */
+export function registerDeleteWorkspaceSessionsRoute(ctx) {
   const deleteWorkspaceSessionsRoute = async (request) => {
     try {
       const body = await readJsonRequest(request)
@@ -188,25 +228,6 @@ export function registerSessionManagerRoutes(ctx) {
       return failure(error)
     }
   }
-
-  ctx.effect(() => ctx.connection.fetch.register({
-    path: ROUTES.import,
-    methods: ['POST'],
-    requestBody: 'streaming',
-    fetch: importRoute,
-  }), 'session-manager: import route')
-  ctx.effect(() => ctx.connection.fetch.register({
-    path: ROUTES.transfer,
-    methods: ['POST'],
-    requestBody: 'buffered',
-    fetch: transferRoute,
-  }), 'session-manager: transfer route')
-  ctx.effect(() => ctx.connection.fetch.register({
-    path: ROUTES.deleteSession,
-    methods: ['POST'],
-    requestBody: 'buffered',
-    fetch: deleteSessionRoute,
-  }), 'session-manager: delete session route')
   ctx.effect(() => ctx.connection.fetch.register({
     path: ROUTES.deleteWorkspaceSessions,
     methods: ['POST'],

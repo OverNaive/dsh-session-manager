@@ -1,6 +1,6 @@
 # 会话管理 · Session Manager
 
-一个给 DeepSeek Harness（DSH）用的会话管理插件：在侧边栏直接**导出、导入、删除、转移**单个会话，也可以一次删除整个工作区的全部会话。
+一个给 DeepSeek Harness（DSH）用的会话管理组合包：包含四个可以单独开关的功能组件——**导出会话**、**导入会话**、**删除会话**，以及**转移到工作区**。在插件页打开「会话管理」的详情，可以在「包含的组件」中逐个启用或关闭。
 
 - 插件包：`@overnaive/dsh-session-manager`
 - 适配 DSH：`0.3.0-rc.4`
@@ -21,6 +21,25 @@
 
 删除和转移如果遇到正在运行的工作，会先列出当前活动（对话轮次、子智能体、后台 job、活动定时任务、已武装的 Goal）并要求再次确认**停止并删除 / 停止并转移**。
 
+## 组件与开关
+
+这是一个组合包，包含四个功能组件（每个组件都有自己的 Host 与 Client 半区）：
+
+| 组件 | 行 id | 包 | 提供的能力 |
+| --- | --- | --- | --- |
+| 导出会话 | `session-export` | `@overnaive/dsh-session-manager-export` | 会话 `…` 菜单的「导出会话」 |
+| 导入会话 | `session-import` | `@overnaive/dsh-session-manager-import` | 工作区标题旁的导入图标、工作区菜单「导入会话」、上传与导入路由 |
+| 删除会话 | `session-delete` | `@overnaive/dsh-session-manager-delete` | 会话菜单「删除会话」、工作区菜单「删除本工作区所有会话」 |
+| 转移到工作区 | `session-transfer` | `@overnaive/dsh-session-manager-transfer` | 会话菜单「转移到工作区」、拖拽转移、转移路由 |
+
+打开 **插件 → 会话管理**，在「包含的组件」里逐行开关：
+
+- 关闭某个组件后，它的 Host 行被卸载，对应 `/api/session-manager/*` 路由返回 404；
+- 同一个包的 Client 模块一起卸载，相关菜单、对话框和导入图标随之消失；
+- 其他组件、组合包本身和已安装的依赖不受影响，重新打开开关即可恢复。
+
+组合包的「启用 会话管理」开关是总开关，关闭它会停用全部四个组件；卸载组合包会一并移除它们。四个组件共享同一个 Host 核心与互斥锁，所以只启用其中任意一个都可以独立工作（例如关闭「导入会话」后，「转移到工作区」仍可完成导出、删除和导入）。
+
 ## 安装
 
 在 DSH 的插件市场里添加索引：
@@ -35,7 +54,7 @@ git+https://github.com/OverNaive/dsh-plugin-index.git
 git+https://github.com/OverNaive/dsh-session-manager.git
 ```
 
-插件包内还包含 `cordis.patch.yml`，可通过 DSH 的 bundle 安装流程加入 profile。插件没有原生构建步骤，Host 和 Client 直接使用仓库中的 JavaScript/SVG/JSON 文件。
+组合包的 `cordis.patch.yml` 会向 profile 插入上面四个组件行。仓库是多包工作区：根目录是组合包 `@overnaive/dsh-session-manager`，`packages/` 下是共享核心与四个组件包；从 Git 或插件市场安装时，包管理会一并安装这些本地依赖。仓库已经包含构建好的 `client.js`，安装时不需要运行构建。
 
 要求：
 
@@ -43,7 +62,11 @@ git+https://github.com/OverNaive/dsh-session-manager.git
 - 仅支持 **当前 JSONL 会话存储**。非 JSONL 存储的删除/转移会明确拒绝；
 - 当前版本在 macOS 桌面端 0.3.0-rc.4 上验证；Linux / Windows 与其他 DSH 版本未验证。
 
-插件没有第三方运行时 npm 依赖：读取内置 ZIP 所需的 `fflate` 已内置于 `lib/vendor/fflate.mjs`（MIT，许可见同目录 `FFLATE_LICENSE`）。因此从 Git 安装时不需要再访问 npm registry。
+插件没有第三方运行时 npm 依赖：读取内置 ZIP 所需的 `fflate` 已内置于 `packages/core/lib/vendor/fflate.mjs`（MIT，许可见同目录 `FFLATE_LICENSE`）。因此从 Git 安装时不需要再访问 npm registry。
+
+### 从 1.0.x 升级
+
+2.0.0 把原来单一的 `session-manager` 组件拆成了四个组件行。旧版的 `session-manager` 行和针对它的 profile patch 覆盖不再适用；如果曾在 profile 的 `cordis.patch.yml` 中单独关闭过旧行，可以删除那条覆盖。安装新版组合包后，在插件页按需开关四个组件即可。
 
 ## 使用说明
 
@@ -133,8 +156,11 @@ $DSH_HOME/cache/session-manager/transfers/transfer-<session>-<uuid>.zip
 
 ```sh
 pnpm install --ignore-scripts
+pnpm run build
 pnpm test
 ```
+
+`pnpm run build` 使用 `scripts/build-client.mjs`，把 `packages/core/client-shared.js` 的共享浏览器运行时与每个组件的 `client.src.js` 拼成该包的 `client.js`。`client.js` 是生成产物，提交到仓库；修改共享运行时或组件接线后需要重新构建。
 
 单元测试覆盖：
 
@@ -143,18 +169,15 @@ pnpm test
 - 删除树只跟随 `origin: 'subagent'`，不跟随普通 fork / 侧对话；
 - Automation 关联清理只删除目标为被删会话的任务。
 
-Host 侧代码位于：
+代码结构：
 
-| 文件 | 作用 |
+| 路径 | 作用 |
 | --- | --- |
-| `index.js` | Cordis 插件入口、Host 服务注入 |
-| `lib/host.js` | 四个 owner-only `/api/session-manager/*` 路由；单飞行锁 |
-| `lib/archive.js` | 内置 Session 日志 ZIP 读取、校验、附件收集/重写 |
-| `lib/import.js` | 导入预检与会话/子智能体写入 |
-| `lib/delete.js` | 活动检测与停止、日志/投影/工作区/定时任务/附件清理 |
-| `lib/transfer.js` | 导出 → 预检 → 删除 → 导入 → 验证 → 清理 |
-| `lib/live-agent.js` | 0.3.0-rc.4 的定向活 Agent 释放与子智能体 drain |
-| `client.js` | 静态浏览器插件：菜单、Overlay 对话框、导入上传、拖拽增强 |
+| `package.json`、`cordis.patch.yml` | 组合包清单与四条组件行 |
+| `packages/core/` | 共享 Host 逻辑（ZIP、导入、删除、转移、活动检测）、四条路由与共享互斥锁；`client-shared.js` 是共享浏览器运行时源码 |
+| `packages/export/`、`packages/import/`、`packages/delete/`、`packages/transfer/` | 各功能组件的 Host 入口、浏览器接线（`client.src.js`）、构建产物 `client.js`、行元信息与图标 |
+| `packages/core/test/`、`test/` | 核心单元测试与组件结构测试 |
+| `scripts/build-client.mjs` | 生成四个 `client.js` |
 
 ## License
 

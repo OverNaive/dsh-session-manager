@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "导出会话",
+    "description": "在会话的 … 菜单加入“导出会话”，下载与内置“下载 Session 日志”相同的单会话 ZIP。原有 /export 命令和会话 Header 的下载入口保持可用。"
+  }
+}

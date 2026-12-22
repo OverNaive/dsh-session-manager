@@ -1,8 +1,8 @@
-/** Host half of Session manager. See README.md for use and limitations. */
+/** Host half of the Import session component. */
 
-import { registerSessionManagerRoutes } from './lib/host.js'
+import { registerImportRoute } from '@overnaive/dsh-session-manager-core'
 
-export const name = 'session-manager'
+export const name = 'session-import'
 export const inject = [
   'connection',
   'agents',
@@ -16,5 +16,5 @@ export const inject = [
 
 /** @param {import('@deepseek-ai/cordis').Context} ctx */
 export function apply(ctx) {
-  registerSessionManagerRoutes(ctx)
+  registerImportRoute(ctx)
 }

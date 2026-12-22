@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Export session",
+    "description": "Adds Export session to a session's … menu and downloads the built-in single-session ZIP. The original /export command and session-header download stay available."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Import session",
+    "description": "Adds Import session to the workspace … menu and the import icon beside the workspace heading. Accepts a single-session DSH ZIP, preserves the Session ID and history, and never overwrites an existing session."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Transfer session",
+    "description": "Adds Transfer to workspace to the session … menu and supports dragging a session onto another workspace. Preserves the Session ID and history and changes the future working directory; project files are not moved."
+  }
+}

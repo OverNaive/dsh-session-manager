@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Session manager",
-    "description": "Delete a session or every session in a workspace, export or import a single-session log ZIP, and transfer a session to another workspace. Export and import reuse DSH's built-in session log ZIP. Transfer changes the session's workspace and future working directory without moving project files. Use the import icon beside the Workspace heading, the session's … menu to export, delete, or transfer a session, or a workspace's … menu to import or delete all sessions in that workspace."
+    "description": "A bundle with four independently switchable components: export, import, delete, and transfer sessions. Turn a component off on this bundle's page to remove its menus, dialogs, and Host routes without uninstalling the bundle."
   }
 }

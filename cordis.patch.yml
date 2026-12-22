@@ -1,3 +1,10 @@
+# Four independently switchable components of one "Session manager" bundle.
 - insert:
-    - id: session-manager
-      name: '@overnaive/dsh-session-manager'
+    - id: session-export
+      name: '@overnaive/dsh-session-manager-export'
+    - id: session-import
+      name: '@overnaive/dsh-session-manager-import'
+    - id: session-delete
+      name: '@overnaive/dsh-session-manager-delete'
+    - id: session-transfer
+      name: '@overnaive/dsh-session-manager-transfer'

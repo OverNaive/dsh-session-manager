@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Delete sessions",
+    "description": "Adds Delete session to the session … menu and Delete all sessions in this workspace to the workspace … menu. Deletes permanently; subagent logs and attachments used only by those sessions are removed, project files are not touched."
+  }
+}
