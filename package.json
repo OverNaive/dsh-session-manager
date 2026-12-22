@@ -32,7 +32,6 @@
     "packages",
     "cordis.patch.yml",
     "locale",
-    "docs",
     "icon.svg",
     "scripts"
   ],
