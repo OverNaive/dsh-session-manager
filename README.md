@@ -43,6 +43,8 @@ git+https://github.com/OverNaive/dsh-session-manager.git
 - 仅支持 **当前 JSONL 会话存储**。非 JSONL 存储的删除/转移会明确拒绝；
 - 当前版本在 macOS 桌面端 0.3.0-rc.4 上验证；Linux / Windows 与其他 DSH 版本未验证。
 
+插件没有第三方运行时 npm 依赖：读取内置 ZIP 所需的 `fflate` 已内置于 `lib/vendor/fflate.mjs`（MIT，许可见同目录 `FFLATE_LICENSE`）。因此从 Git 安装时不需要再访问 npm registry。
+
 ## 使用说明
 
 ### 导出

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { zipSync, strToU8 } from 'fflate'
+import { zipSync, strToU8 } from '../lib/vendor/fflate.mjs'
 
 import {
   ARCHIVE_LIMITS,

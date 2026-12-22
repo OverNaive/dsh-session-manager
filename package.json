@@ -1,6 +1,6 @@
 {
   "name": "@overnaive/dsh-session-manager",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Delete, export, import, and transfer individual DSH sessions.",
   "keywords": [
     "dsh",
@@ -59,9 +59,6 @@
         "@deepseek-ai/dsh-client-ui-sidebar"
       ]
     }
-  },
-  "dependencies": {
-    "fflate": "^0.8.2"
   },
   "peerDependencies": {
     "@deepseek-ai/dsh-home-paths": "0.3.0-rc.4",
