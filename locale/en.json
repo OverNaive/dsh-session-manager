@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session manager",
+    "description": "Delete a session or every session in a workspace, export or import a single-session log ZIP, and transfer a session to another workspace. Export and import reuse DSH's built-in session log ZIP. Transfer changes the session's workspace and future working directory without moving project files. Use the session's … menu to export, delete, or transfer it; use a workspace's … menu to import a session or delete all sessions in that workspace."
+  }
+}

@@ -1,0 +1,16 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M9.5 8.5C9.5 6.57 11.07 5 13 5H23C24.93 5 26.5 6.57 26.5 8.5V16.5C26.5 18.43 24.93 20 23 20H16L11 23.5V20H13C11.07 20 9.5 18.43 9.5 16.5V8.5Z" fill="url(#session-manager-back)" fill-opacity="0.85" />
+  <path d="M13.5 10.75H22.5M13.5 14.25H19.5" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
+  <path d="M12.5 26.5H23.5C25.43 26.5 27 28.07 27 30V31H15.5" stroke="url(#session-manager-front)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M15.5 28.25L12.75 31L15.5 33.75" stroke="url(#session-manager-front)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <defs>
+    <linearGradient id="session-manager-back" x1="18" y1="5" x2="18" y2="23" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7AC2FF" />
+      <stop offset="1" stop-color="#4A65E8" />
+    </linearGradient>
+    <linearGradient id="session-manager-front" x1="19" y1="26" x2="19" y2="34" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#45D9E7" />
+      <stop offset="1" stop-color="#4A65E8" />
+    </linearGradient>
+  </defs>
+</svg>
