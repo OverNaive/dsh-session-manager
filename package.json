@@ -1,6 +1,6 @@
 {
   "name": "@overnaive/dsh-session-manager",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Delete, export, import, and transfer individual DSH sessions.",
   "keywords": [
     "dsh",

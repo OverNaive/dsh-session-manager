@@ -19,12 +19,11 @@ window.__ModuleLoader__.load({
       'dialog.close': 'Close dialog',
       'dialog.cancel': 'Cancel',
       'dialog.closeAction': 'Close',
-      'menu.export': 'Export session…',
-      'menu.transfer': 'Transfer to workspace…',
-      'menu.deleteSession': 'Delete session…',
-      'menu.import': 'Import session…',
-      'menu.deleteWorkspaceSessions': 'Delete all sessions in this workspace…',
-      'footer.import': 'Import session',
+      'menu.export': 'Export session',
+      'menu.transfer': 'Transfer to workspace',
+      'menu.deleteSession': 'Delete session',
+      'menu.import': 'Import session',
+      'menu.deleteWorkspaceSessions': 'Delete all sessions in this workspace',
       'action.open': 'Open',
       'deleteSession.title': 'Delete session?',
       'deleteSession.description': 'Permanently delete “{title}”? This removes the session log, subagent logs, related records, and attachments used only by this session. It cannot be undone. Workspace folders and project files are not touched.',
@@ -135,12 +134,11 @@ window.__ModuleLoader__.load({
       'dialog.close': '关闭对话框',
       'dialog.cancel': '取消',
       'dialog.closeAction': '关闭',
-      'menu.export': '导出会话…',
-      'menu.transfer': '转移到工作区…',
-      'menu.deleteSession': '删除会话…',
-      'menu.import': '导入会话…',
-      'menu.deleteWorkspaceSessions': '删除本工作区所有会话…',
-      'footer.import': '导入会话',
+      'menu.export': '导出会话',
+      'menu.transfer': '转移到工作区',
+      'menu.deleteSession': '删除会话',
+      'menu.import': '导入会话',
+      'menu.deleteWorkspaceSessions': '删除本工作区所有会话',
       'action.open': '打开',
       'deleteSession.title': '删除会话？',
       'deleteSession.description': '将永久删除“{title}”的会话日志、子智能体日志、关联记录，以及仅由该会话使用的附件，无法恢复。不会删除工作区目录和项目文件。',
@@ -360,9 +358,9 @@ window.__ModuleLoader__.load({
       .dsm-btn:disabled{opacity:.45;cursor:default}
       .dsm-btn-secondary{color:var(--dsw-alias-label-primary,#1f2328);background:transparent;border-color:var(--dsw-alias-border-l2,rgba(127,127,127,.35))}
       .dsm-btn-secondary:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.12))}
-      .dsm-btn-primary{color:#fff;background:var(--dsw-alias-brand-primary,#2563eb);border-color:var(--dsw-alias-brand-primary,#2563eb)}
-      .dsm-btn-primary:hover:not(:disabled){filter:brightness(1.07)}
-      .dsm-btn-danger{color:#fff;background:var(--dsw-alias-state-error-primary,#c0392b);border-color:var(--dsw-alias-state-error-primary,#c0392b)}
+      .dsm-btn-primary{color:var(--dsw-alias-label-primary-foreground,#fff);background:var(--dsw-alias-button-primary-fill,var(--dsw-alias-brand-primary,#0f1115));border-color:var(--dsw-alias-button-primary-fill,var(--dsw-alias-brand-primary,#0f1115))}
+      .dsm-btn-primary:hover:not(:disabled){background:var(--dsw-alias-button-primary-hover,var(--dsw-alias-button-primary-fill,#0f1115));border-color:var(--dsw-alias-button-primary-hover,var(--dsw-alias-button-primary-fill,#0f1115))}
+      .dsm-btn-danger{color:var(--dsw-alias-label-primary-foreground,#fff);background:var(--dsw-alias-state-error-primary,#c0392b);border-color:var(--dsw-alias-state-error-primary,#c0392b)}
       .dsm-btn-danger:hover:not(:disabled){filter:brightness(1.07)}
       .dsm-field{display:flex;flex-direction:column;gap:6px;min-width:0}
       .dsm-label{font-size:13px;font-weight:500;color:var(--dsw-alias-label-primary,#1f2328)}
@@ -385,8 +383,10 @@ window.__ModuleLoader__.load({
       .dsm-progress{height:4px;overflow:hidden;border-radius:999px;background:var(--dsw-alias-border-l1,rgba(127,127,127,.18))}
       .dsm-progress-bar{height:100%;border-radius:999px;background:var(--dsw-alias-brand-primary,#2563eb);animation:dsm-indeterminate 1.25s ease-in-out infinite}
       .dsm-progress-bar.dsm-determinate{animation:none;transition:width .12s linear}
-      .dsm-footer-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:0 9px;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary,#666);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
-      .dsm-footer-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.12));color:var(--dsw-alias-label-primary,#1f2328)}
+      .dsm-header-import{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:var(--dsw-radius-sm,8px);background:transparent;color:var(--dsw-alias-label-secondary,#666);cursor:pointer}
+      .dsm-header-import:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.12))}
+      .dsm-header-import:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-brand-primary,#2563eb));outline-offset:-2px}
+      [class*="headerActions"]:not([class*="headerActionsHidden"]):has(> .dsm-header-import){max-width:92px}
       .dsm-drop-outline{position:fixed;z-index:900;pointer-events:none;border:2px solid var(--dsw-alias-brand-primary,#2563eb);border-radius:9px;background:color-mix(in srgb,var(--dsw-alias-brand-primary,#2563eb) 12%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-brand-primary,#2563eb) 15%,transparent);transition:top .08s ease,left .08s ease,width .08s ease,height .08s ease}
       @keyframes dsm-indeterminate{0%{transform:translateX(-110%);width:36%}55%{width:55%}100%{transform:translateX(290%);width:36%}}
       @keyframes dsm-fade{from{opacity:0}to{opacity:1}}
@@ -1345,27 +1345,66 @@ window.__ModuleLoader__.load({
           },
         }
 
-        // One global import action beside Settings (the workspace picker itself
-        // has no extension seat in this DSH version).
-        function FooterImportButton({ wide, t }) {
-          return h('button', {
-            type: 'button',
-            className: 'dsm-footer-btn',
-            'aria-label': t('menu.import'),
-            title: t('menu.import'),
-            onClick: () => actions.openImport(),
-          },
-            h(ImportIcon, { size: 16 }),
-            wide ? h('span', null, t('footer.import')) : null,
-          )
-        }
-
-        ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
-          name: 'sidebar.footer.action',
-          id: 'sessionManager.import',
-          order: 100,
-          locale: NS,
-        }, FooterImportButton))
+        // DSH 0.3.0-rc.4 has no extension slot inside the workspace section
+        // header, so mount the import button into its existing action cluster.
+        // Keep it present across React re-renders and hidden in the collapsed rail.
+        ctx.effect(() => {
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.className = 'dsm-header-import'
+          button.innerHTML = [
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">',
+            '<path d="M12 3v12"/>',
+            '<path d="M8 11l4 4 4-4"/>',
+            '<path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/>',
+            '</svg>',
+          ].join('')
+          const updateLabel = () => {
+            const label = translate()('menu.import')
+            button.setAttribute('aria-label', label)
+            button.setAttribute('title', label)
+          }
+          const onClick = () => { actions.openImport() }
+          const removeButton = () => { if (button.isConnected) button.remove() }
+          let frame = 0
+          const ensure = () => {
+            const header = document.querySelector('[data-sidebar-workspace-header]')
+            if (header === null) {
+              removeButton()
+              return
+            }
+            const actionsElement = header.querySelector('[class*="headerActions"]')
+            const wide = header.querySelector('[class*="searchSlot"]') !== null
+            if (actionsElement === null || !wide) {
+              removeButton()
+              return
+            }
+            for (const stray of document.querySelectorAll('.dsm-header-import')) {
+              if (stray !== button) stray.remove()
+            }
+            if (button.parentElement !== actionsElement) actionsElement.appendChild(button)
+            updateLabel()
+          }
+          const scheduleEnsure = () => {
+            if (frame !== 0) return
+            frame = requestAnimationFrame(() => { frame = 0; ensure() })
+          }
+          updateLabel()
+          button.addEventListener('click', onClick)
+          const observer = new MutationObserver(scheduleEnsure)
+          observer.observe(document.body ?? document.documentElement, { childList: true, subtree: true })
+          const unsubscribe = typeof ctx.locale.subscribe === 'function'
+            ? ctx.locale.subscribe(updateLabel)
+            : undefined
+          ensure()
+          return () => {
+            observer.disconnect()
+            if (frame !== 0) cancelAnimationFrame(frame)
+            unsubscribe?.()
+            button.removeEventListener('click', onClick)
+            button.remove()
+          }
+        }, 'session-manager: workspace header import')
 
         ctx.slots.inject('contextMenu.icon', function* () {
           for (const [key, Icon] of Object.entries({
