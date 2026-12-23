@@ -23,6 +23,7 @@ import { importSessionArchive, inspectSessionArchive } from './import.js'
 import { deleteSessions, resolveRootTrees, sessionActivity, stopOrReportActivity } from './delete.js'
 import { SessionManagerError, errorMessage } from './errors.js'
 import { readSessionArchive } from './archive.js'
+import { workspaceDirectoryAvailable } from './workspace.js'
 
 function transferDirectory() {
   return dshCachePath('session-manager', 'transfers')
@@ -127,7 +128,7 @@ export async function transferSession(ctx, request) {
   if (target === undefined) {
     throw new SessionManagerError('workspace-not-found', 'the target workspace no longer exists', { workspaceId: targetWorkspaceId })
   }
-  if (await target.status() !== 'ok') {
+  if (!await workspaceDirectoryAvailable(ctx, target)) {
     throw new SessionManagerError('workspace-missing-dir', 'the target workspace directory is missing', { workspaceId: targetWorkspaceId })
   }
   const source = sourceWorkspaceOf(ctx, sessionId)

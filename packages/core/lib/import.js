@@ -11,6 +11,11 @@ import {
 } from './archive.js'
 import { cleanAttachments } from './delete.js'
 import { SessionManagerError, errorMessage } from './errors.js'
+import {
+  workspaceDirectoryAvailable,
+  workspaceEnvironmentId,
+  workspaceMainDirectory,
+} from './workspace.js'
 
 function titleOf(events) {
   let title
@@ -35,7 +40,7 @@ async function targetWorkspace(ctx, workspaceId) {
   if (workspace === undefined) {
     throw new SessionManagerError('workspace-not-found', 'the target workspace no longer exists', { workspaceId: String(workspaceId) })
   }
-  if (await workspace.status() !== 'ok') {
+  if (!await workspaceDirectoryAvailable(ctx, workspace)) {
     throw new SessionManagerError('workspace-missing-dir', 'the target workspace directory is missing', { workspaceId: String(workspaceId) })
   }
   return workspace
@@ -138,6 +143,19 @@ function rewriteWorkspaceRootChanges(events, workspacePath) {
 }
 
 /**
+ * A DSH 0.4 Session log records the saved environment it follows in
+ * `environment/change`. An archive carries the environment id of the DSH it
+ * was exported from; after importing into another workspace the Session must
+ * follow that workspace's default environment instead.
+ */
+function rewriteEnvironmentChanges(events, environmentId) {
+  for (const event of events) {
+    if (event?.type !== 'environment/change' || event.data === null || typeof event.data !== 'object') continue
+    event.data = { ...event.data, id: environmentId }
+  }
+}
+
+/**
  * Re-announce an imported root with a freshly computed summary. The ordinary
  * session/created announcement can race the projection update; this gives the
  * Client an authoritative list row (with its seeded events' blank/title state)
@@ -221,12 +239,15 @@ export async function importSessionArchive(ctx, bytes, workspaceId) {
   const projections = ctx.sessions.messageProjections ?? []
   const replacedAttachments = await saveArchiveAttachments(ctx, parsed)
   const ordered = parentFirst(parsed)
+  const workspacePath = workspaceMainDirectory(ctx, workspace)
+  const environmentId = workspaceEnvironmentId(workspace)
   const prepared = []
   try {
     for (const log of ordered) {
-      const header = { ...structuredClone(log.header), cwd: workspace.path }
+      const header = { ...structuredClone(log.header), cwd: workspacePath }
       const events = structuredClone(log.events)
-      rewriteWorkspaceRootChanges(events, workspace.path)
+      rewriteWorkspaceRootChanges(events, workspacePath)
+      rewriteEnvironmentChanges(events, environmentId)
       rewriteLogAttachmentRefs(events, replacedAttachments.images, replacedAttachments.files)
       validateSessionLog(header, events, log.inheritedEventCount, undefined, projections)
       prepared.push({ header, events, inheritedEventCount: log.inheritedEventCount, isRoot: log.isRoot })

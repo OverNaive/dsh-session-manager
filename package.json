@@ -1,6 +1,6 @@
 {
   "name": "@overnaive/dsh-session-manager",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Session management bundle with individually switchable export, import, delete, and transfer components.",
   "keywords": [
     "dsh",
@@ -20,7 +20,7 @@
   },
   "type": "module",
   "engines": {
-    "dsh": "^0.3.0-rc.4"
+    "dsh": ">=0.4.0-alpha.1"
   },
   "exports": {
     "./cordis.patch.yml": "./cordis.patch.yml",

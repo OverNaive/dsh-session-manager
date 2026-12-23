@@ -106,7 +106,7 @@ function createSessionManagerShared(require) {
       'error.sessions-active': 'One or more sessions still have running work.',
       'error.stop-timeout': 'The running work did not stop in time. Try again after it finishes.',
       'error.session-in-use': 'The session is still in use by a runtime and could not be closed safely. Restart DSH and try again.',
-      'error.unsupported-storage': 'Deleting is only supported with the current JSONL session store.',
+      'error.unsupported-storage': 'Deleting is only supported by session stores that can delete sessions (currently the JSONL store).',
       'error.agent-preset-unavailable': 'The target DSH has no usable agent preset for this log: {presets}.',
       'error.same-workspace': 'The session already belongs to that workspace.',
       'error.busy': 'Another session-management operation is still running. Try again in a moment.',
@@ -221,7 +221,7 @@ function createSessionManagerShared(require) {
       'error.sessions-active': '仍有一个或多个会话在工作。',
       'error.stop-timeout': '没有在限定时间内停止正在进行的工作，请待其结束后重试。',
       'error.session-in-use': '会话仍被某个运行时占用，无法安全关闭。请重启 DSH 后重试。',
-      'error.unsupported-storage': '仅支持在当前 JSONL 会话存储上删除会话。',
+      'error.unsupported-storage': '仅支持在支持删除的会话存储上删除会话（当前为 JSONL 存储）。',
       'error.agent-preset-unavailable': '目标 DSH 没有该日志可用的 Agent 预设：{presets}。',
       'error.same-workspace': '这个会话已经属于该工作区。',
       'error.busy': '另一项会话管理操作正在运行，请稍后重试。',
@@ -1407,7 +1407,7 @@ function createSessionManagerImport(shared) {
         inject: () => ({ hooks: { sessionManager: rt.store }, actions: rt.actions }),
       }, shared.Overlay))
 
-      // DSH 0.3.0-rc.4 has no extension slot inside the workspace section
+      // DSH 0.4.0-alpha.1 has no extension slot inside the workspace section
       // header, so mount the import button into its existing action cluster.
       // Keep it present across React re-renders and hidden in the collapsed rail.
       ctx.effect(() => {

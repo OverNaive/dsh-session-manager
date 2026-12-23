@@ -1,6 +1,6 @@
 {
   "name": "@overnaive/dsh-session-manager-export",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Export a single DSH session as a session-log ZIP.",
   "license": "MIT",
   "type": "module",
@@ -34,7 +34,7 @@
     }
   },
   "engines": {
-    "dsh": "^0.3.0-rc.4"
+    "dsh": ">=0.4.0-alpha.1"
   },
   "dependencies": {
     "@overnaive/dsh-session-manager-core": "file:../core"

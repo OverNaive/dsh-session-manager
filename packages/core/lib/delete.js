@@ -1,7 +1,7 @@
 /** Session deletion and attachment retention for the current JSONL desktop store. */
 
 import { rm, unlink } from 'node:fs/promises'
-import { dirname, join, resolve, sep } from 'node:path'
+import { join, resolve } from 'node:path'
 import { collectAnyAttachmentRefs } from './archive.js'
 import { SessionManagerError, errorMessage } from './errors.js'
 import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
@@ -149,18 +149,6 @@ export async function resolveRootTrees(ctx, rootIds, { allowMissing = false } = 
   }
   for (const id of roots) visit(id)
   return { roots, allIds: [...all] }
-}
-
-function sessionStorageRoot(ctx) {
-  const persistence = ctx.sessionPersistence
-  if (typeof persistence?.root === 'string' && persistence.root.length > 0) return resolve(persistence.root)
-  return join(resolveDshHome(), 'sessions')
-}
-
-function insideDirectory(parent, child) {
-  const p = resolve(parent)
-  const c = resolve(child)
-  return c === p || c.startsWith(`${p}${sep}`)
 }
 
 async function removeProjectionCache(ctx, sessionIds) {
@@ -383,41 +371,43 @@ export async function deleteSessions(ctx, rootIds, options = {}) {
   for (const rootId of roots) await releaseLiveRoot(ctx, rootId)
   await assertNotLive(ctx, allIds)
 
-  // Validate every JSONL location and claim/release write ownership before deleting anything.
+  // Reserve every session before deleting anything. A reservation takes the
+  // backend's write claim and cross-process write lock; its delete() removes
+  // the session through the persistence backend instead of reaching into a
+  // storage directory layout. Every reservation in the tree is held at once.
   const persistence = ctx.sessionPersistence
-  const storageRoot = sessionStorageRoot(ctx)
-  const directories = new Map()
-  for (const id of allIds) {
-    const stat = await persistence.stat(id)
-    if (stat === undefined) continue
-    if (stat.location?.kind !== 'jsonl') {
-      throw new SessionManagerError('unsupported-storage', 'deleting is supported only for the JSONL session store', { sessionId: id })
+  if (persistence.capabilities?.().delete !== true) {
+    throw new SessionManagerError('unsupported-storage', 'deleting is supported only for session stores that can delete sessions')
+  }
+  const reservations = new Map()
+  try {
+    for (const id of allIds) {
+      reservations.set(id, await persistence.reserveDeletion(id))
     }
-    const directory = dirname(resolve(stat.location.path))
-    if (!insideDirectory(storageRoot, directory)) {
-      throw new SessionManagerError('unsupported-storage', 'session storage path is outside the configured sessions directory', { sessionId: id })
+  } catch (error) {
+    for (const reservation of reservations.values()) await reservation.release().catch(() => {})
+    if (error?.name === 'SessionAlreadyOwnedError') {
+      throw new SessionManagerError('session-in-use', `cannot acquire the session store: ${errorMessage(error)}`)
     }
-    directories.set(id, directory)
-    try {
-      const handle = await persistence.open(id, 'write')
-      await handle.close()
-    } catch (error) {
-      throw new SessionManagerError('session-in-use', `cannot acquire the session store for ${id}: ${errorMessage(error)}`, { sessionId: id })
-    }
+    throw new SessionManagerError('delete-failed', `could not reserve the sessions for deletion: ${errorMessage(error)}`)
   }
 
   const removed = []
   const failures = []
-  for (const [id, directory] of directories) {
+  for (const [id, reservation] of reservations) {
     try {
-      await rm(directory, { recursive: true, force: true })
+      await reservation.delete()
       removed.push(id)
     } catch (error) {
       failures.push({ sessionId: id, message: errorMessage(error) })
     }
   }
+  for (const reservation of reservations.values()) {
+    // A failed delete leaves its reservation held, so settle every remaining one.
+    await reservation.release().catch(() => {})
+  }
   if (failures.length > 0) {
-    throw new SessionManagerError('delete-failed', `could not delete ${failures.length} session director${failures.length === 1 ? 'y' : 'ies'}`, {
+    throw new SessionManagerError('delete-failed', `could not delete ${failures.length} session${failures.length === 1 ? '' : 's'}`, {
       deletedSessionIds: removed,
       failures,
     })

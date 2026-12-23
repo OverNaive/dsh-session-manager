@@ -1,7 +1,7 @@
 /**
  * Targeted teardown for a live root Session.
  *
- * DSH 0.3.0-rc.4 exposes no public `closeSession`/`disposeAgent` call. A web
+ * DSH 0.4.0-alpha.1 exposes no public `closeSession`/`disposeAgent` call. A web
  * Session resumed by the built-in session controller owns a Cordis lifecycle
  * effect named `agentLoop.lifecycle(<sessionId>)` on that controller's fiber;
  * running that exact effect is the same cleanup Cordis would run on owner

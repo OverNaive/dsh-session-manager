@@ -37,7 +37,7 @@ function createSessionManagerImport(shared) {
         inject: () => ({ hooks: { sessionManager: rt.store }, actions: rt.actions }),
       }, shared.Overlay))
 
-      // DSH 0.3.0-rc.4 has no extension slot inside the workspace section
+      // DSH 0.4.0-alpha.1 has no extension slot inside the workspace section
       // header, so mount the import button into its existing action cluster.
       // Keep it present across React re-renders and hidden in the collapsed rail.
       ctx.effect(() => {

@@ -56,6 +56,18 @@ test('each feature is a dual-face package with no bundle declaration of its own'
   }
 })
 
+test('every package requires DSH 0.4 and above without an upper bound', () => {
+  assert.equal(manifest.engines.dsh, '>=0.4.0-alpha.1')
+  for (const [dir] of features) {
+    assert.equal(readJson(`packages/${dir}/package.json`).engines.dsh, manifest.engines.dsh, dir)
+  }
+  const core = readJson('packages/core/package.json')
+  assert.equal(core.engines.dsh, manifest.engines.dsh)
+  for (const [name, range] of Object.entries(core.peerDependencies)) {
+    assert.equal(range, manifest.engines.dsh, name)
+  }
+})
+
 test('feature host entries export the Cordis plugin shape', async () => {
   for (const [dir, , packageName] of features) {
     const mod = await import(new URL(`../packages/${dir}/index.js`, import.meta.url))
@@ -67,7 +79,7 @@ test('feature host entries export the Cordis plugin shape', async () => {
 
 test('the core package declares every DSH import used by its host modules', () => {
   const core = readJson('packages/core/package.json')
-  const source = ['lib/archive.js', 'lib/delete.js', 'lib/import.js', 'lib/live-agent.js', 'lib/transfer.js', 'lib/errors.js', 'lib/routes.js']
+  const source = ['lib/archive.js', 'lib/delete.js', 'lib/import.js', 'lib/live-agent.js', 'lib/transfer.js', 'lib/errors.js', 'lib/routes.js', 'lib/workspace.js']
     .map(file => readFileSync(join(root, 'packages/core', file), 'utf8')).join('\n')
   const imports = new Set([...source.matchAll(/from '(@deepseek-ai\/[^']+)'/g)].map(match => match[1]))
   for (const name of imports) assert.ok(core.peerDependencies[name], `missing peer ${name}`)
