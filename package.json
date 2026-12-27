@@ -1,6 +1,6 @@
 {
   "name": "@overnaive/dsh-session-manager",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Session management bundle with individually switchable export, import, delete, and transfer components.",
   "keywords": [
     "dsh",

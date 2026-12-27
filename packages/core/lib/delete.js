@@ -95,7 +95,9 @@ export async function stopOrReportActivity(ctx, rootIds, allIds, stopActivity, r
   }
   disarmGoals(ctx, allIds)
   for (const sessionId of allIds) {
-    await ctx.parallel('workspace/session-stop', { sessionId })
+    // DSH 0.4.0-alpha.1 listeners read `sessionId`; 0.4.0-alpha.2 and later
+    // read `sessionIds`. Send both so one build covers the whole 0.4 line.
+    await ctx.parallel('workspace/session-stop', { sessionId, sessionIds: [sessionId] })
   }
   const deadline = Date.now() + 15_000
   let remaining = active

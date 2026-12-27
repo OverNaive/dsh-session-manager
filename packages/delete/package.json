@@ -1,6 +1,6 @@
 {
   "name": "@overnaive/dsh-session-manager-delete",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Permanently delete a DSH session or all sessions in a workspace.",
   "license": "MIT",
   "type": "module",

@@ -1,6 +1,6 @@
 {
   "name": "@overnaive/dsh-session-manager-transfer",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Transfer a DSH session to another workspace, preserving its Session ID and history.",
   "license": "MIT",
   "type": "module",

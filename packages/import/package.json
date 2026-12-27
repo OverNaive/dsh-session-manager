@@ -1,6 +1,6 @@
 {
   "name": "@overnaive/dsh-session-manager-import",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Import a single-session DSH session-log ZIP into a workspace.",
   "license": "MIT",
   "type": "module",

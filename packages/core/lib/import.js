@@ -266,7 +266,7 @@ export async function importSessionArchive(ctx, bytes, workspaceId) {
         seed: log.events,
         ...(log.header.isSeeded === true ? { inheritedEventCount: log.inheritedEventCount } : {}),
       })
-      handle = await ctx.agents.createFromData(data, { mode: 'create' })
+      handle = await ctx.agents.createFromData(data)
       // The construction barrier also materializes an empty imported log.
       await ctx.sessions.flush(handle.agent.session)
       if (log.isRoot) {

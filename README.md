@@ -60,7 +60,7 @@ git+https://github.com/OverNaive/dsh-session-manager.git
 
 - DSH `0.4.0-alpha.1` 及以上（`engines.dsh: >=0.4.0-alpha.1`，不设上限）；
 - 仅支持**支持删除的会话存储**。当前随 DSH 发布的 JSONL 后端支持删除；SQLite 等不支持删除的后端会明确拒绝删除/转移；
-- 当前版本在 macOS 桌面端 0.4.0-alpha.1 上验证；Linux / Windows 与其他 DSH 版本未验证。
+- 当前版本在 macOS 桌面端 0.4.0-rc.1 上验证；Linux / Windows 与其他 DSH 版本未验证。
 
 插件没有第三方运行时 npm 依赖：读取内置 ZIP 所需的 `fflate` 已内置于 `packages/core/lib/vendor/fflate.mjs`（MIT，许可见同目录 `FFLATE_LICENSE`）。因此从 Git 安装时不需要再访问 npm registry。
 
@@ -73,6 +73,10 @@ git+https://github.com/OverNaive/dsh-session-manager.git
 2.1.0 适配了 DSH 0.4 的 workspace environment 模型：导入/转移改用环境的主目录，并改写日志里的 `environment/change`；删除改用 DSH 的 `SessionPersistence.reserveDeletion()` 接口。DSH 0.3.x 请继续使用 2.0.0；2.1.0 起要求 DSH `0.4.0-alpha.1` 及以上。
 
 在 DSH 0.4 下从 2.0.0 升级时，用插件管理器重新安装 2.1.0 即可；四个组件行（`session-export` / `session-import` / `session-delete` / `session-transfer`）的 id 没有变化。
+
+### 从 2.1.0 升级
+
+2.1.1 修复了 DSH `0.4.0-alpha.2` 起 `workspace/session-stop` 改为会话 id 列表后的兼容问题：删除或转移有运行中工作的会话时，“停止并删除 / 停止并转移”现在会先正确停止活动再继续。2.1.1 仍支持 DSH `0.4.0-alpha.1` 及以上，并在 `0.4.0-rc.1` 上验证。
 
 ## 使用说明
 
@@ -147,10 +151,10 @@ $DSH_HOME/cache/session-manager/transfers/transfer-<session>-<uuid>.zip
 - **仅支持单会话日志 ZIP。** 不做工作区级导出或“一键导入多会话”；一个工作区逐个导出的多个 ZIP 需要逐个导入。
 - **只支持当前格式。** 旧版日志格式不会自动迁移；ZIP 里的日志版本、格式和预设必须能被当前 DSH 接受。
 - **只支持支持删除的会话存储。** 删除与转移通过 `SessionPersistence.reserveDeletion()` 完成，当前随 DSH 发布的 JSONL 后端支持；SQLite 等不支持删除的后端会明确拒绝，而不是绕过存储接口去删文件。
-- **空白占位会话没有行菜单。** DSH 0.4.0-alpha.1 不会为空白“新会话”占位行打开会话菜单，所以单会话的删除/转移/导出入口对它不可用；可以先发送一条消息让它成为普通会话，或使用工作区的“删除本工作区所有会话”。工作区批量删除会包含空白成员。
+- **空白占位会话没有行菜单。** DSH 0.4.0-rc.1 不会为空白“新会话”占位行打开会话菜单，所以单会话的删除/转移/导出入口对它不可用；可以先发送一条消息让它成为普通会话，或使用工作区的“删除本工作区所有会话”。工作区批量删除会包含空白成员。
 - **拖拽转移是增强入口。** 它依赖当前 DSH 的会话行拖拽数据（`application/x-dsh-session`）与工作区行的 `data-row-key`，不是公开稳定性契约；菜单入口是完整且可靠的回退路径。
-- **工作区标题旁的导入按钮通过 DOM 挂载。** DSH 0.4.0-alpha.1 的工作区标题没有插件插槽，所以该图标按钮挂载在 DSH 现有的标题操作行内；如果升级后 DSH 调整了标题结构，图标可能暂时不出现，但工作区菜单里的导入入口仍可用。
-- **运行中会话的收尾。** DSH 0.4.0-alpha.1 没有公开的“关闭已恢复 Agent”API；插件会定位并执行该会话在 Session Controller 生命周期上的定向关闭逻辑（`agentLoop.lifecycle(<sessionId>)`），它依赖该版本的 Cordis 私有结构。找不到预期句柄时会 **fail closed**（返回 `session-in-use`，提示重启 DSH 后重试），不会直接删文件。升级 DSH 后这一路径可能需要更新。
+- **工作区标题旁的导入按钮通过 DOM 挂载。** DSH 0.4.0-rc.1 的工作区标题没有插件插槽，所以该图标按钮挂载在 DSH 现有的标题操作行内；如果升级后 DSH 调整了标题结构，图标可能暂时不出现，但工作区菜单里的导入入口仍可用。
+- **运行中会话的收尾。** DSH 0.4.0-rc.1 没有公开的“关闭已恢复 Agent”API；插件会定位并执行该会话在 Session Controller 生命周期上的定向关闭逻辑（`agentLoop.lifecycle(<sessionId>)`），它依赖该版本的 Cordis 私有结构。找不到预期句柄时会 **fail closed**（返回 `session-in-use`，提示重启 DSH 后重试），不会直接删文件。升级 DSH 后这一路径可能需要更新。
 - **附件 GC 仅针对本地内容寻址附件库。** 其他 attachment provider 的附件保留不动。清理前会重新读取所有剩余会话；只要有一个剩余日志无法读取，就跳过整次附件 GC（保留全部候选附件，确保共享引用不被误删）。附件 GC 只清理本次被删日志引用过的对象，不扫描全库孤儿文件。
 - **同 ID 重新导入后的少量内存态。** 转移或删除后立即以同一 ID 重新导入时，日志、标题、历史和附件都以新文件为准；极少数只存在于 DSH 内存中的状态（例如 DSH 的会话已读状态）可能要到重启 DSH 才会清除，不影响会话数据。
 - **Automation 关联清理仅针对目标为被删会话的任务。** 只是“由该会话创建/涉及”、但目标是其他会话或 `new` 的任务不会删除。转移时暂停中的任务保留，永久删除时一并清理。
